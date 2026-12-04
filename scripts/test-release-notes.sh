@@ -81,7 +81,7 @@ fi
 
 # When a target tag is given, the Released date must be the tag's publish date, not today.
 if [[ -n "${1:-}" ]]; then
-  pub="$(gh release view "$1" --repo transpara/tinstaller-releases --json publishedAt --jq '.publishedAt' 2>/dev/null | cut -d'T' -f1 || true)"
+  pub="$(gh release view "$1" --repo transpara/transpara --json publishedAt --jq '.publishedAt' 2>/dev/null | cut -d'T' -f1 || true)"
   if [[ -n "$pub" && "$pub" != "null" ]]; then
     grep -q "^Released: ${pub} " "$OUTPUT_FILE" || fail "Released date is not the tag's publish date (${pub})"
   fi
@@ -101,7 +101,7 @@ grep -q '^### Version Status' "$OUTPUT_FILE" || fail "Version Status section was
 
 # New footer sections must appear when their source assets exist for the target tag.
 if [[ -n "${1:-}" ]]; then
-  assets="$(gh release view "$1" --repo transpara/tinstaller-releases --json assets --jq '.assets[].name' 2>/dev/null || true)"
+  assets="$(gh release view "$1" --repo transpara/transpara --json assets --jq '.assets[].name' 2>/dev/null || true)"
   if grep -qx 'compatibility.yaml' <<<"$assets"; then
     grep -q '^### Compatibility' "$OUTPUT_FILE" || fail "Compatibility section missing though compatibility.yaml asset exists"
   fi
