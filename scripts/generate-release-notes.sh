@@ -7,7 +7,7 @@
 #
 # Environment variables (all optional):
 #   ORG            GitHub org           (default: transpara)
-#   INSTALLER_REPO Release repo name    (default: tinstaller-releases)
+#   INSTALLER_REPO Release repo name    (default: transpara)
 #   OUTPUT_FILE    Output path          (default: JOINT_RELEASE_NOTES.md)
 #
 # Prerequisites: gh (authenticated), yq, jq
@@ -16,7 +16,7 @@ set -uo pipefail
 # ── Constants ──────────────────────────────────────────────────────────
 readonly IS_CI="${GITHUB_ACTIONS:-false}"
 readonly ORG="${ORG:-transpara}"
-readonly INSTALLER_REPO="${INSTALLER_REPO:-tinstaller-releases}"
+readonly INSTALLER_REPO="${INSTALLER_REPO:-transpara}"
 readonly OUTPUT_FILE="${OUTPUT_FILE:-PLATFORM_RELEASE_NOTES.md}"
 
 # COMPONENTS yaml_path field that identifies the installer's own entry.
