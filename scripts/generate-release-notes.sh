@@ -167,15 +167,84 @@ normalize_headers() {
   sed -E 's/^#{1,5} /##### /'
 }
 
-# Formats an upstream release body for inclusion: flattens its headers, then rewrites
-# bare 40-char commit SHAs into short clickable links. The commits live in the
-# component's own repo, not this one, so a bare SHA would never autolink on the
-# release page.
+# Scrubs an upstream component release body for public TechnicalReleaseNotes:
+# - flattens markdown h1-h5 to h5 so upstream notes nest cleanly,
+# - removes developer @handle attributions ("by @user in <url>" / "by @user"),
+# - de-links private Transpara repo markdown links (preserving link text) and
+#   strips bare private repo URLs (keeping public transpara/transpara links),
+# - removes bare 40-char commit SHAs in parentheses (links into private repos
+#   are dead ends for customers).
 # Arguments: $1 = github repo (under ORG) the body came from
 format_notes_body() {
-  local repo="$1"
-  normalize_headers \
-    | sed -E "s@\(([0-9a-f]{7})([0-9a-f]{33})\)@([\1](https://github.com/${ORG}/${repo}/commit/\1\2))@g"
+  local repo="${1:-}"
+  normalize_headers | python3 -c '
+import re, sys
+
+org = sys.argv[1]
+public_repos = {sys.argv[2].lower(), "transpara", "tinstaller-releases"}
+text = sys.stdin.read()
+
+# 1. Strip "by @handle in https://github.com/<org>/<private>/..." and "by @handle".
+text = re.sub(
+    r"[ \t]+by[ \t]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:[ \t]+in[ \t]+https?://github\.com/"
+    + re.escape(org)
+    + r"/[^\s)]+)?",
+    "",
+    text,
+)
+# 2. Strip bare 40-char commit SHAs in parentheses (e.g. "(57eefd1...)").
+text = re.sub(r"[ \t]*\([0-9a-fA-F]{40}\)", "", text)
+
+# 3. De-link markdown links pointing to private repos under ORG (keep public repo links).
+def _delink_md(m):
+    label, target_repo = m.group(1), m.group(2)
+    if target_repo.lower() in public_repos:
+        return m.group(0)
+    return label
+
+text = re.sub(
+    r"\[([^\]]+)\]\(https?://github\.com/" + re.escape(org) + r"/([A-Za-z0-9._-]+)/[^)]*\)",
+    _delink_md,
+    text,
+)
+
+# 4. Strip remaining bare URLs pointing to private repos under ORG.
+def _strip_bare(m):
+    target_repo = m.group(1)
+    if target_repo.lower() in public_repos:
+        return m.group(0)
+    return ""
+
+text = re.sub(
+    r"[ \t]*https?://github\.com/" + re.escape(org) + r"/([A-Za-z0-9._-]+)/[^\s)]+",
+    _strip_bare,
+    text,
+)
+
+# 5. Clean up empty parens left behind after stripping commit/PR links.
+text = re.sub(r"[ \t]*\(\s*\)", "", text)
+# 6. Strip any remaining standalone developer @handles (not emails).
+text = re.sub(r"(^|[\s(])@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\b", r"\1", text)
+text = re.sub(r"[ \t]+\n", "\n", text)
+sys.stdout.write(text)
+' "${ORG}" "${INSTALLER_REPO}"
+}
+
+# Scans fetched component notes for known internal-leak indicators and emits CI
+# warnings so maintainers can scrub upstream release bodies before promotion.
+warn_internal_leaks() {
+  local notes_dir="$1/notes"
+  local pattern="borgdev|customer investigation|customer's cpu"
+  local notes_file comp_name matches
+  [[ -d "${notes_dir}" ]] || return 0
+  for notes_file in "${notes_dir}"/*.md; do
+    [[ -f "${notes_file}" ]] || continue
+    comp_name=$(basename "${notes_file}" .md)
+    matches=$(grep -iE "${pattern}" "${notes_file}" 2>/dev/null || true)
+    if [[ -n "${matches}" ]]; then
+      warn "Potential internal-leak term detected in ${comp_name} notes; review before publishing."
+    fi
+  done
 }
 
 # Formats a compact version transition fragment for a component heading.
@@ -615,8 +684,11 @@ main() {
   if [[ -n "${2:-}" ]]; then
     prev_tag="$2"
   else
+    # Compare against the previous Published (non-prerelease, non-draft) release
+    # so skipped/retracted Staging cuts never cause changes to disappear.
     prev_tag=$(gh release list --repo "${ORG}/${INSTALLER_REPO}" \
-      --limit 2 --json tagName --jq '.[1].tagName // empty')
+      --limit 25 --json tagName,isPrerelease,isDraft \
+      --jq "[.[] | select(.isPrerelease == false and .isDraft == false and .tagName != \"${target_tag}\")][0].tagName // empty")
   fi
 
   notice "Target tag:   ${target_tag}"
@@ -691,6 +763,7 @@ main() {
   : > "${sections_md}"
   [[ -s "${changed_file}" ]] \
     && generate_transpara_sections "${workdir}" "${changed_file}" > "${sections_md}"
+  warn_internal_leaks "${workdir}"
   local security_findings
   security_findings=$(scan_security "${workdir}")
 

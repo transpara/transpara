@@ -60,8 +60,13 @@ fi
 # No legacy capital-I duplicate anywhere.
 ! grep -q 'tInstaller' "$OUTPUT_FILE" || fail "legacy 'tInstaller' string still present"
 
-# Commit SHAs must be linked, never a bare 40-char hex in parentheses.
-! grep -qE '\([0-9a-f]{40}\)' "$OUTPUT_FILE" || fail "bare 40-char commit SHA found (should be a short link)"
+# Commit SHAs must never appear as bare 40-char hex in parentheses.
+! grep -qE '\([0-9a-f]{40}\)' "$OUTPUT_FILE" || fail "bare 40-char commit SHA found"
+
+# No developer @handles or dead links into private Transpara repositories.
+! grep -qE '(^|[[:space:]])@[A-Za-z0-9-]+' "$OUTPUT_FILE" || fail "developer @handle found in public technical release notes"
+! grep -qE 'https://github\.com/transpara/(tstudio|tview|tgraph|tcalc|tsystem-api|tinstaller|tai-gateway)/' "$OUTPUT_FILE" \
+  || fail "private repository URL found in public technical release notes"
 
 # Link text must not be wrapped in backticks ([`x`](url) breaks rendering on GitHub).
 ! grep -qE '\[`' "$OUTPUT_FILE" || fail "backtick-wrapped link text found (breaks links on GitHub)"
