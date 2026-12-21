@@ -51,10 +51,12 @@ first="$(grep -m1 '^### .*: `' "$OUTPUT_FILE" || true)"
 ! grep -qE '^### tinstaller:|^\| tinstaller \|' "$OUTPUT_FILE" \
   || fail "internal name 'tinstaller' still used as a component label"
 
-# Only the label changed: links into the installer repo must still point at tinstaller.
+# Only the label changed: the installer section keeps its entries. Its links into the
+# private tinstaller repo are de-linked by the scrub (checked below), so check for
+# content, not links.
 if grep -q '^### Transpara Installer:' "$OUTPUT_FILE"; then
-  grep -qE 'github\.com/[^/]+/tinstaller/' "$OUTPUT_FILE" \
-    || fail "no link to the tinstaller repo left in the installer section"
+  awk '/^### Transpara Installer:/{s=1;next} /^### /{s=0} s && /^[-*] /{n++} END{exit !(n>0)}' "$OUTPUT_FILE" \
+    || fail "installer section has no entries"
 fi
 
 # No legacy capital-I duplicate anywhere.
