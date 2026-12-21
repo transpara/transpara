@@ -1,7 +1,54 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-21T12:24:52Z",
+  "generated_at": "2026-12-21T13:24:25Z",
   "releases": [
+    {
+      "version": "2.14.0",
+      "published_at": "2026-12-21T13:23:51Z",
+      "previous_published_version": "2.13.0",
+      "maintenance_only": false,
+      "summary": "Upgrades can now be aborted and rolled back from a restore point, tView adds low-is-bad KPI colours and applies more tStudio settings, and many trend and Explorer fixes.",
+      "sections": {
+        "new": [
+          "tStudio's upgrade dialog now checks before an upgrade whether a restore point can be taken, lets you abort an upgrade while it runs, and offers Roll back, Retry or Leave as is when an upgrade ends. Rolling back returns the platform and its databases to their state before the upgrade.",
+          "When no backup target is configured, tStudio asks you to confirm before running an upgrade that cannot be rolled back.",
+          "Sites without an external object store can install an internal backup store from the tStudio Backups page to hold the restore points used for rollback. It protects upgrades and does not replace off-site backups.",
+          "tStudio includes a step-by-step guide for an abort or rollback that does not finish, also available on air-gapped sites.",
+          "A tView KPI with the custom attribute low_is_bad shows its low alarms in the warning colours, and the trend header's arrow is coloured by whether the KPI got better or worse.",
+          "tView offers an optional accessible status palette with higher contrast, under Settings, Preferences, Status colors.",
+          "tView now applies the tView Settings set in tStudio, including feature switches, trend defaults, sparkline targets, autoplay, comment types and the map label formats.",
+          "Reset to default in the tView time picker is now available on every page, not only on dashboards.",
+          "tView remembers the time zone you pick and offers a 12-hour or 24-hour clock.",
+          "An embedded page on a tView dashboard can follow the dashboard's time, including at a shift change.",
+          "tView dashboards and groups can show Viz Lab pages made in Model Builder."
+        ],
+        "changes": [
+          "The sign-in page uses more of large screens for its picture, and reads \"Keep me signed in\" with a building icon on the company sign-in button.",
+          "tView dashboards no longer show the orange \"No new data since\" bar.",
+          "The Model Builder Mark up view places its notes and buttons beside the picture, and the Knowledge Base page uses the full width of the screen."
+        ],
+        "fixes": [
+          "tView trends keep the time window, the data and the Y axis together on Reset, Undo and Redo, and a calculated KPI's line now ends at the current time.",
+          "tView trends no longer shift an end set to a fixed date, and handle relative ends correctly across a clock change.",
+          "tView trends refit the Y axis to the first readings of a new shift, so new values no longer sit at the edge of the chart.",
+          "Go live and Pause leave a tView trend that already shows the current time where it is.",
+          "In the tView Explorer, a group with two parents shows under each parent and opens under the one you clicked, with no blank rows.",
+          "tView chart and dashboard pages show the path through which you opened them, and the Explorer keeps a picked time range while it moves to the workspace path.",
+          "tView shows a forced status in the KPI Details pane, lists Image Overlays again, and hides a trend's limits and target at start when tStudio says so.",
+          "When tStudio refuses a reset to template because of a name conflict, the dialog now lists each conflicting attribute and how to resolve it.",
+          "Saving a PDF from the Model Builder chat to the Knowledge Base now keeps that exact PDF.",
+          "Installing on a server that has only curl or only wget no longer stops at the prerequisites check."
+        ],
+        "security": [],
+        "notes": [
+          "Abort and Roll back are available for upgrades started from this version onwards, because the upgrade dialog is part of the installed tStudio.",
+          "Rolling back restores the affected databases to the restore point, so data written to them after the upgrade is not kept. The confirmation lists which components are restored.",
+          "tView now follows the feature switches in tStudio's tView Settings, which it used to ignore. If a tView feature is missing after the upgrade, check that its switch is on in tStudio.",
+          "Technical details are in the release notes on GitHub: https://github.com/transpara/transpara/releases/tag/2.14.0"
+        ]
+      },
+      "technical_notes_url": "https://github.com/transpara/transpara/releases/tag/2.14.0"
+    },
     {
       "version": "2.13.0",
       "published_at": "2026-12-16T14:07:06Z",
