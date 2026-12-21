@@ -1,7 +1,50 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-21T16:13:50Z",
+  "generated_at": "2026-12-21T16:32:25Z",
   "releases": [
+    {
+      "version": "2.15.0",
+      "published_at": "2026-12-21T16:31:46Z",
+      "previous_published_version": "2.14.0",
+      "maintenance_only": false,
+      "summary": "tGraph runs on a faster, lighter service, tView draws chart data as it arrives, tStudio's upgrade dialog shows what's new in each release, and 269 vulnerabilities are fixed.",
+      "sections": {
+        "new": [
+          "tStudio's upgrade dialog shows a short \"What's new\" summary of each release you are upgrading through, above the technical list of components.",
+          "tView draws trends, pies, histograms, tiles, sparklines, Explorer cards and KPI lists part by part as the data arrives, so one slow or unavailable interface no longer holds back the values of the others. A note shows which values are still waiting once a read has waited for a second.",
+          "The time zone picker in tStudio's header now works like tView's: search by city or zone, Your computer and UTC pinned on top, and a 12-hour or 24-hour clock. The header button shows the city and its offset.",
+          "tStudio's Support page shows each Helm chart's app version next to its chart version."
+        ],
+        "changes": [
+          "tGraph runs on a new service that answers every request faster and uses much less memory and CPU. Writing and reading large numbers of KPIs takes about half the time or less.",
+          "tGraph stays fast on sites that grew since their last restart when listing dashboards and templates or reading models by a property, and saving many KPIs at once is faster.",
+          "Charts use new default colours: the first ten come in a new order, deeper in the light theme and brighter in the dark theme. The upgrade moves any chart colour still on an earlier default to the new list and keeps colours somebody set by hand.",
+          "tView no longer offers the low_is_bad KPI attribute, the trend header arrow coloured by health, or the accessible status palette added in the previous release. Low, Low Low and Low Low Low use their configured colours again, and the trend arrow goes by the direction of the change: green up, red down.",
+          "The tView time menu no longer has an \"Ends at\" section. Presets and typing a range stay.",
+          "On a phone, tView's header fits on one row, with Activity shown as a bell.",
+          "The graph database is updated to Memgraph 3.15.",
+          "On multi-node sites, the database operator runs two copies on different nodes, so losing a node no longer delays the failover of the platform's databases.",
+          "When a node is drained for maintenance, tStudio and tView lose at most one pod at a time."
+        ],
+        "fixes": [
+          "tGraph now refuses an object or template name sent as a number, true/false or a list, with \"A name must be text\". Before, such a name was saved and made that object, a KPI template using it, and every list holding them unreadable. An object or template already saved this way is repaired by saving it again with a text name.",
+          "Testing or syncing a remote node in tStudio no longer fails when one of its services has an empty optional setting or cannot be read. A failed test now names the real cause, such as a certificate problem, an unreachable host, a DNS failure or another web server on the port, and what to check.",
+          "tView trends place the time marks, the cursor time and alert times in the chosen time zone, and keep the axis and cursor stable on an invalid or backwards time window."
+        ],
+        "security": [
+          "Fixed 186 vulnerabilities (14 critical, 172 high) in the tGraph service, which no longer includes a Python runtime and its libraries: CVE-2026-8926, CVE-2026-9079, CVE-2026-10536, CVE-2026-11856, CVE-2026-18924, CVE-2026-19931, CVE-2026-39892, CVE-2026-86414, CVE-2026-92388, CVE-2026-102268, CVE-2026-115557, CVE-2026-120506, CVE-2026-143060, CVE-2026-144304, CVE-2013-7445, CVE-2019-19449, CVE-2019-19814, CVE-2021-3847, CVE-2021-3864, CVE-2024-21803, CVE-2024-58015, CVE-2025-47273, CVE-2025-69720, CVE-2026-0004, CVE-2026-8458, CVE-2026-8932, CVE-2026-9080, CVE-2026-9545, CVE-2026-12064, CVE-2026-13608, CVE-2026-16742, CVE-2026-23102, CVE-2026-24882, CVE-2026-26007, CVE-2026-31568, CVE-2026-46279, CVE-2026-54369, CVE-2026-54370, CVE-2026-57585, CVE-2026-69247, CVE-2026-69249, CVE-2026-72042, CVE-2026-76642, CVE-2026-78408, CVE-2026-78409, CVE-2026-78410, CVE-2026-80229, CVE-2026-80230, CVE-2026-80255, CVE-2026-82209, CVE-2026-85091, CVE-2026-86409, CVE-2026-86410, CVE-2026-87862, CVE-2026-87863, CVE-2026-87864, CVE-2026-87865, CVE-2026-89675, CVE-2026-90315, CVE-2026-91094, CVE-2026-92386, CVE-2026-92387, CVE-2026-92389, CVE-2026-92390, CVE-2026-92391, CVE-2026-94266, CVE-2026-95619, CVE-2026-97687, CVE-2026-97689, CVE-2026-98118, CVE-2026-98364, CVE-2026-102010, CVE-2026-102266, CVE-2026-102267, CVE-2026-102271, CVE-2026-102272, CVE-2026-102273, CVE-2026-107161, CVE-2026-107928, CVE-2026-107929, CVE-2026-109518, CVE-2026-111182, CVE-2026-111186, CVE-2026-114613, CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586, CVE-2026-120057, CVE-2026-120058, CVE-2026-120061, CVE-2026-120062, CVE-2026-120064, CVE-2026-120065, CVE-2026-124851, CVE-2026-136499, CVE-2026-136500, CVE-2026-136501, CVE-2026-136502, CVE-2026-136503, CVE-2026-136504, CVE-2026-136505, CVE-2026-136506, CVE-2026-136507, CVE-2026-136509, CVE-2026-136510, CVE-2026-136511, CVE-2026-136512, CVE-2026-136513, CVE-2026-136514, CVE-2026-136515, CVE-2026-137717, CVE-2026-138404, CVE-2026-138405, CVE-2026-138406, CVE-2026-139082, CVE-2026-139120, CVE-2026-139706, CVE-2026-139738, CVE-2026-139795, CVE-2026-142930, CVE-2026-143188, CVE-2026-143230, CVE-2026-143240, CVE-2026-143286, CVE-2026-143400, CVE-2026-143470, CVE-2026-143471, CVE-2026-143483, CVE-2026-143506, CVE-2026-143579, CVE-2026-143633, CVE-2026-143661, CVE-2026-143763, CVE-2026-144713, CVE-2026-144714, CVE-2026-145924, CVE-2026-145925, CVE-2026-145930, CVE-2026-145989, CVE-2026-146001, CVE-2026-146021, CVE-2026-146023, CVE-2026-146025, CVE-2026-146044, CVE-2026-146046, CVE-2026-146066, CVE-2026-146072, CVE-2026-146074, CVE-2026-146082, CVE-2026-146101, CVE-2026-146102, CVE-2026-146115, CVE-2026-146141, CVE-2026-146151, CVE-2026-146153, CVE-2026-146163, CVE-2026-146167, CVE-2026-146170, CVE-2026-146174, CVE-2026-146176, CVE-2026-146195, CVE-2026-146199, CVE-2026-146200, CVE-2026-146203, CVE-2026-146206, CVE-2026-146209, CVE-2026-146212, CVE-2026-146213, CVE-2026-146214, CVE-2026-146227, CVE-2026-146231, CVE-2026-146232, CVE-2026-146233, CVE-2026-146234, CVE-2026-146238, CVE-2026-146837, CVE-2026-146838, CVE-2026-149018, CVE-2026-149019, CVE-2026-149020, CVE-2026-150246, CVE-2026-154739, CVE-2026-154740, GHSA-537c-gmf6-5ccf and GHSA-pxh4-856f-4h89.",
+          "Fixed 70 vulnerabilities (4 critical, 66 high) in the cluster dashboard (Headlamp): CVE-2026-31789, CVE-2026-34182, CVE-2026-63073, CVE-2026-75803, CVE-2026-7383, CVE-2026-9076, CVE-2026-14456, CVE-2026-14457, CVE-2026-18798, CVE-2026-22184, CVE-2026-25681, CVE-2026-27136, CVE-2026-27145, CVE-2026-28387, CVE-2026-28388, CVE-2026-28389, CVE-2026-28390, CVE-2026-31790, CVE-2026-32280, CVE-2026-32281, CVE-2026-32283, CVE-2026-33811, CVE-2026-33814, CVE-2026-33818, CVE-2026-34180, CVE-2026-34181, CVE-2026-34183, CVE-2026-34986, CVE-2026-35469, CVE-2026-39820, CVE-2026-39821, CVE-2026-39822, CVE-2026-39828, CVE-2026-39829, CVE-2026-39830, CVE-2026-39831, CVE-2026-39832, CVE-2026-39835, CVE-2026-39836, CVE-2026-39883, CVE-2026-40200, CVE-2026-42499, CVE-2026-42504, CVE-2026-42508, CVE-2026-42764, CVE-2026-45445, CVE-2026-45447, CVE-2026-46595, CVE-2026-46597, CVE-2026-46600, CVE-2026-46680, CVE-2026-50151, CVE-2026-50163, CVE-2026-53488, CVE-2026-54874, CVE-2026-56851, CVE-2026-56852, CVE-2026-56853, CVE-2026-56854, CVE-2026-56858, CVE-2026-56859, CVE-2026-56860, CVE-2026-56862, CVE-2026-63072, CVE-2026-63075, CVE-2026-63076, CVE-2026-84304, CVE-2026-84445, CVE-2026-85731 and GHSA-hrxh-6v49-42gf.",
+          "Fixed 6 high-severity vulnerabilities in the graph database (Memgraph): CVE-2026-109518, CVE-2026-111497, CVE-2026-119194, CVE-2026-119195, CVE-2026-119196 and CVE-2026-119197.",
+          "Fixed 8 vulnerabilities (1 critical, 7 high) in Memgraph Lab, the graph database console: CVE-2026-4738, CVE-2026-123863, CVE-2026-123864, CVE-2026-123865, CVE-2026-123866, CVE-2026-123872, CVE-2026-123874 and CVE-2026-126051."
+        ],
+        "notes": [
+          "The \"What's new\" summary appears in upgrades started from this version onwards, because the upgrade dialog is part of the installed tStudio.",
+          "If you marked KPIs with the low_is_bad attribute or chose the accessible status palette in tView, those settings no longer have any effect after this upgrade.",
+          "Technical details are in the release notes on GitHub: https://github.com/transpara/transpara/releases/tag/2.15.0"
+        ]
+      },
+      "technical_notes_url": "https://github.com/transpara/transpara/releases/tag/2.15.0"
+    },
     {
       "version": "2.14.0",
       "published_at": "2026-12-21T13:23:51Z",
