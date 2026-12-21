@@ -4,7 +4,7 @@
 # TinstallerMigrationImage for the installed release, and runs pre+post migrations for
 # (FROM, TO]. Mirrors what the upgrade orchestrator does with the load-migrations initContainer.
 #
-# Usage: curl -sfL https://raw.githubusercontent.com/transpara/tinstaller-releases/main/fix-skipped-migrations.sh | bash -s -- [--dry-run] [FROM=0.272.0] [TO=<INSTALLER_VERSION>]
+# Usage: curl -sfL https://raw.githubusercontent.com/transpara/transpara/main/fix-skipped-migrations.sh | bash -s -- [--dry-run] [FROM=0.272.0] [TO=<INSTALLER_VERSION>]
 set -euo pipefail
 NS=${NS:-transpara}
 DRY=0; [ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
@@ -28,7 +28,7 @@ r = ClusterMigrationRunner(); r.load("/shared/migrations")
 pending = r.pending_versions(FROM, TO)
 print("PENDING", json.dumps(pending), flush=True)
 if DRY: sys.exit(0)
-url = f"https://github.com/transpara/tinstaller-releases/releases/download/{TO}/versions.yaml"
+url = f"https://github.com/transpara/transpara/releases/download/{TO}/versions.yaml"
 raw = yaml.safe_load(httpx.get(url, follow_redirects=True, timeout=30).text)
 ctx = {"_raw": raw}
 r.run_pre_upgrade(FROM, TO, NS, None, context=ctx); print("PRE_DONE", flush=True)

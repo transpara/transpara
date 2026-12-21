@@ -27,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.READ_ALL_TOKEN }}
           ORG: "transpara"
-          INSTALLER_REPO: "tinstaller-releases"
+          INSTALLER_REPO: "transpara"
           OUTPUT_FILE: "PLATFORM_RELEASE_NOTES.md"
         run: |
           # Resolve the target tag from the trigger context

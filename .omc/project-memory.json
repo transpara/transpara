@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1792090578309,
+  "projectRoot": "/home/diegus/transpara/tinstaller-releases",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "scripts"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 2,
+      "lastAccessed": 1792090578308,
+      "keyFiles": [
+        "generate-release-notes.sh",
+        "test-release-notes.sh"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}
