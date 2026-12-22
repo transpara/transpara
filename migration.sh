@@ -1,4 +1,6 @@
 #!/bin/bash
+# Source: tinstaller scripts/public/ (published to transpara/transpara by
+#   .github/workflows/publish-public-scripts.yaml). Edits made in the public repo are overwritten.
 # Re-run cluster migrations skipped by a direct pre-bridge (<0.274.0) -> post-bridge upgrade.
 # Clones the tsystem-api Deployment pod (SA, env, volumes) into a one-off Job, mounts the
 # TinstallerMigrationImage for the installed release, and runs pre+post migrations for
