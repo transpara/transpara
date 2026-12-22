@@ -38,6 +38,9 @@ curl -sfL https://raw.githubusercontent.com/transpara/transpara/main/fix-skipped
 
 Pass the original version if it was not 0.272.0, e.g. `| bash -s -- 0.270.0`.
 
+Both scripts exit non-zero when the replay Job fails (1) or does not finish within
+`REPLAY_TIMEOUT_S` seconds (2, default 1200), and then leave `MIGRATIONS_APPLIED_THROUGH` unchanged.
+
 # Repair: migrations skipped by a direct upgrade from < 0.274.0
 
 Clusters upgraded from tStudio straight from a pre-0.274.0 install to a newer release skip all
@@ -49,3 +52,6 @@ curl -sfL https://raw.githubusercontent.com/transpara/transpara/main/migration.s
 
 Add `-s -- --dry-run` to only list pending migrations. Pass the original version if it was not
 0.272.0, e.g. `| bash -s -- 0.270.0`.
+
+Both scripts exit non-zero when the replay Job fails (1) or does not finish within
+`REPLAY_TIMEOUT_S` seconds (2, default 1200), and then leave `MIGRATIONS_APPLIED_THROUGH` unchanged.

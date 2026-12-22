@@ -5,6 +5,8 @@
 # (FROM, TO]. Mirrors what the upgrade orchestrator does with the load-migrations initContainer.
 #
 # Usage: curl -sfL https://raw.githubusercontent.com/transpara/transpara/main/fix-skipped-migrations.sh | bash -s -- [--dry-run] [FROM=0.272.0] [TO=<INSTALLER_VERSION>]
+# Exit status: 0 = replay confirmed (and marker advanced unless --dry-run), 1 = Job failed,
+#   2 = timeout/unreadable result (REPLAY_TIMEOUT_S, default 1200), other = kubectl/marker error.
 set -euo pipefail
 NS=${NS:-transpara}
 DRY=0; [ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
@@ -17,6 +19,31 @@ JOB=migrations-replay-$(date +%s)
 echo "FROM=$FROM TO=$TO DRY_RUN=$DRY"
 echo "runner image:     $API_IMG"
 echo "migrations image: $MIG_IMG"
+
+# Wait for the replay Job and print its logs and result. Returns 0 only for a confirmed
+# success, 1 when the Job failed, 2 on timeout or when the result cannot be read.
+REPLAY_TIMEOUT_S=${REPLAY_TIMEOUT_S:-1200}; POLL_S=${POLL_S:-5}
+wait_replay_job() {
+  local job=$1 deadline=$((SECONDS + REPLAY_TIMEOUT_S)) r s="" f=""
+  echo "waiting for job/$job (timeout ${REPLAY_TIMEOUT_S}s) ..."
+  while :; do
+    if r=$(kubectl -n "$NS" get job "$job" -o jsonpath='{.status.succeeded}/{.status.failed}'); then
+      s=${r%%/*}; f=${r#*/}
+      [[ $f =~ ^[1-9] || $s =~ ^[1-9] ]] && break
+    fi
+    [ "$SECONDS" -ge "$deadline" ] && break
+    sleep "$POLL_S"
+  done
+  kubectl -n "$NS" logs "job/$job" -c migrate --tail=-1 || echo "WARN: could not read logs of job/$job" >&2
+  echo; echo "Job result: succeeded=$s failed=$f"
+  if [[ $s =~ ^[1-9] && ! $f =~ ^[1-9] ]]; then return 0; fi
+  kubectl -n "$NS" get pods -l "job-name=$job" -o wide >&2 || true
+  if [[ $f =~ ^[1-9] ]]; then
+    echo "ERROR: job/$job failed; MIGRATIONS_APPLIED_THROUGH left unchanged." >&2; return 1
+  fi
+  echo "ERROR: job/$job did not finish within ${REPLAY_TIMEOUT_S}s (or its status is unreadable); MIGRATIONS_APPLIED_THROUGH left unchanged." >&2
+  return 2
+}
 
 PY=$(cat <<EOF
 import json, sys, yaml, httpx
@@ -36,10 +63,10 @@ r.run_post_upgrade(FROM, TO, NS, None, context=ctx); print("POST_DONE", flush=Tr
 EOF
 )
 
-kubectl -n $NS get deploy tsystem-api -o json | jq --arg job "$JOB" --arg mig "$MIG_IMG" --arg py "$PY" '
+kubectl -n $NS get deploy tsystem-api -o json | jq --arg ns "$NS" --arg job "$JOB" --arg mig "$MIG_IMG" --arg py "$PY" '
   .spec.template.spec as $p | ($p.containers[0]) as $c | {
   apiVersion: "batch/v1", kind: "Job",
-  metadata: {name: $job, labels: {app: "migrations-replay"}},
+  metadata: {name: $job, namespace: $ns, labels: {app: "migrations-replay"}},
   spec: {backoffLimit: 0, ttlSecondsAfterFinished: 86400, template: {spec: {
     serviceAccountName: ($p.serviceAccountName // "tsystem-api"),
     restartPolicy: "Never",
@@ -54,15 +81,13 @@ kubectl -n $NS get deploy tsystem-api -o json | jq --arg job "$JOB" --arg mig "$
       command: ["python", "-c", $py],
       env: ($c.env // []), envFrom: ($c.envFrom // []),
       volumeMounts: (($c.volumeMounts // []) + [{name: "migrations", mountPath: "/shared/migrations"}])}]
-  }}}}' | kubectl apply -f -
+  }}}}' | kubectl -n $NS apply -f -
 
-kubectl -n $NS wait --for=condition=complete --timeout=20m job/$JOB &
-W1=$!
-kubectl -n $NS wait --for=condition=failed --timeout=20m job/$JOB && kill $W1 2>/dev/null || true
-wait $W1 2>/dev/null || true
-kubectl -n $NS logs job/$JOB -c migrate --tail=-1
-kubectl -n $NS get job $JOB -o jsonpath='{"\nJob result: succeeded="}{.status.succeeded}{" failed="}{.status.failed}{"\n"}'
-if [ $DRY = 0 ] && [ "$(kubectl -n $NS get job $JOB -o jsonpath='{.status.succeeded}')" = 1 ]; then
-  kubectl -n $NS patch cm tinstaller-state --type merge -p "{\"data\":{\"MIGRATIONS_APPLIED_THROUGH\":\"$TO\"}}"
+rc=0; wait_replay_job "$JOB" || rc=$?
+[ "$rc" = 0 ] || exit "$rc"
+if [ "$DRY" = 0 ]; then
+  kubectl -n "$NS" patch cm tinstaller-state --type merge -p "{\"data\":{\"MIGRATIONS_APPLIED_THROUGH\":\"$TO\"}}"
   echo "tinstaller-state MIGRATIONS_APPLIED_THROUGH=$TO"
+else
+  echo "dry run: MIGRATIONS_APPLIED_THROUGH left unchanged"
 fi
