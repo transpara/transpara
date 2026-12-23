@@ -1,15 +1,20 @@
+<!-- Source: tinstaller scripts/public/README.md, published by .github/workflows/publish-public-scripts.yaml. Edits made here are overwritten. -->
+
 # Quickstart
+
+Everything below downloads from `registry.transpara.com` only; no GitHub access is needed.
+Pinned versions: `https://registry.transpara.com/public-downloads/tinstaller/<version>/`.
 
 ## Install k3s
 
 ```bash
-bash <(curl -sfL https://github.com/transpara/transpara/releases/latest/download/get-and-run.sh) install-k3s
+bash <(curl -sfL https://registry.transpara.com/public-downloads/get-and-run.sh) install-k3s
 ```
 
 ## Install tsystem and essentials
  
 ```bash
-source ~/.bashrc && bash <(curl -sfL https://github.com/transpara/transpara/releases/latest/download/get-and-run.sh) install-tsystem
+source ~/.bashrc && bash <(curl -sfL https://registry.transpara.com/public-downloads/get-and-run.sh) install-tsystem
 ```
 
 # Uninstall
@@ -17,13 +22,13 @@ source ~/.bashrc && bash <(curl -sfL https://github.com/transpara/transpara/rele
 ## Clean up system (uninstall k3s and remove leftovers)
 
 ```bash
-curl -sfL https://github.com/transpara/transpara/releases/latest/download/uninstall.sh | bash -s -- --nuke-k3s
+curl -sfL https://registry.transpara.com/public-downloads/uninstall.sh | bash -s -- --nuke-k3s
 ```
 
 ## Remove transpara components without affecting the rest of the cluster
 
 ```bash
-curl -sfL https://github.com/transpara/transpara/releases/latest/download/uninstall.sh | bash -s --
+curl -sfL https://registry.transpara.com/public-downloads/uninstall.sh | bash -s --
 ```
 
 # Repair: migrations skipped by a direct upgrade from < 0.274.0
